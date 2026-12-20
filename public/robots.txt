@@ -1,5 +1,4 @@
 User-agent: *
 Allow: /
 
-# Sitemap Index
-Sitemap: https://cwd.experiencie.coddingwebdevelopers.com.br/sitemap.xml
+Sitemap: https://cwd.experience.coddingwebdevelopers.com.br/sitemap.xml
