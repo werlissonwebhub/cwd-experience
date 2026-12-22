@@ -891,7 +891,7 @@ function initGL(){
     const mesh=new THREE.Mesh(quad,mat);mesh.renderOrder=2;mesh.visible=false;scene.add(mesh);astro[k]=mesh;});
 
   /* ---------- revelação do rosto na hero: rastro líquido do cursor ---------- */
-  const rv={k:0,r:.09,idle:9,px:0,py:0,has:false,auto:0,touch:0};
+  const rv={k:0,r:.09,idle:9,px:0,py:0,has:false};
   const rvU={uPrev:{value:null},uA:{value:new THREE.Vector2()},uB:{value:new THREE.Vector2()},uR:{value:.1},uOn:{value:0},uDt:{value:.016},uAsp:{value:1},uTime:{value:0},uC:{value:new THREE.Vector2()},uRC:{value:.1},uOC:{value:0},uDec:{value:1},uMin:{value:0}};
   const hf=renderer.extensions.has('EXT_color_buffer_float')||renderer.extensions.has('EXT_color_buffer_half_float');
   const mkRT=()=>new THREE.WebGLRenderTarget(16,16,{type:hf?THREE.HalfFloatType:THREE.UnsignedByteType,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,depthBuffer:false});
@@ -934,18 +934,14 @@ function initGL(){
     const H=L.hold,V=vis(0);
     rv.k=S.hold*S.intro*fg*Math.max(0,1-S.path*8);
     rvSh.uRevK.value=rv.k;blob.visible=rv.k>.01&&rv.idle<9;
-    if(rv.k<.01){if(rv.idle<9){rv.idle=9;[rtA,rtB].forEach(r=>{renderer.setRenderTarget(r);renderer.clear()});renderer.setRenderTarget(null)}rv.has=false;return}
+    if(rv.k<.01){if(rv.idle<9){rv.idle=9;[rtA,rtB].forEach(r=>{renderer.setRenderTarget(r);renderer.clear()});renderer.setRenderTarget(null)}rv.has=false;tc.hold=tc.open=0;if(!tc.down)tc.live=0;return}
     /* capacete em coordenadas de tela (0..1) */
     const hx=(H.x+(398/788-.5)*H.w)/V.w+.5,hy=(H.y+(.5-205/1305)*H.h)/V.h+.5,hr=H.h/V.h*.15,asp=camera.aspect;
     let x=mouse.nx*.5+.5,y=mouse.ny*.5+.5,on=mouse.on&&FINE,tch=false;
     if(tc.live>0){ /* dedo: segue com suavidade e, ao soltar, o rastro ainda desliza um pouco */
       if(!tc.down){tc.live-=dt*1.7;tc.x+=tc.vx*dt*Math.max(0,tc.live);tc.y+=tc.vy*dt*Math.max(0,tc.live);const f=Math.exp(-dt*4);tc.vx*=f;tc.vy*=f}
       const f=1-Math.exp(-dt*20);tc.fx+=(tc.x-tc.fx)*f;tc.fy+=(tc.y-tc.fy)*f;
-      x=tc.fx;y=tc.fy;on=tch=true;rv.touch=t;
-    }else if(!FINE){ /* sem toque: de tempos em tempos o rastro passa sozinho */
-      if(!RM&&t-rv.touch>3.5&&S.intro>.98){rv.auto+=dt;const c=rv.auto%7.5;
-        if(c>1&&c<4.6){const q=(c-1)/3.6;x=hx+(q*2-1)*hr*1.5/asp;y=hy+Math.sin(q*9.4)*hr*.75;on=true}}
-      else rv.auto=0;
+      x=tc.fx;y=tc.fy;on=tch=true;
     }
     if(!on){rv.has=false}
     if(on&&!rv.has){rv.px=x;rv.py=y;rv.has=true}
